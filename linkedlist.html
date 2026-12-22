@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <title>Linked List Demo</title>
+ <style>
+ body { font-family: Arial, sans-serif; text-align: center; margin-top: 30px; }
+ #chain { display: flex; flex-direction: row; justify-content: center;
+ align-items: center; flex-wrap: wrap; min-height: 100px; margin: 20px auto;
+ width: 95%; }
+ .node { background: purple; color: white; padding: 12px 16px;
+ border-radius: 6px; position: relative; }
+ .found { background: orange; }
+ .arrow { font-size: 24px; margin: 0 6px; }
+ .tag { position: absolute; top: -18px; left: 0; font-size: 11px; color: gray; }
+ .end { color: gray; font-weight: bold; }
+ #message { height: 24px; font-weight: bold; }
+ </style>
+</head>
+<body>
+ <h1>Linked List: A Chain of Connected Nodes</h1>
+ <input id="valueBox" placeholder="Type a value">
+ <button onclick="addFront()">Add to front</button>
+ <button onclick="addEnd()">Add to end</button>
+ <button onclick="removeFirst()">Remove first</button>
+ <button onclick="searchItem()">Search</button>
+
+ <p id="message"></p>
+ <div id="chain"></div>
+
+ <p>Add to front: O(1) | Add to end: O(n) | Remove first: O(1) | Search: O(n)</p>
+
+ <script>
+ class Node {
+ constructor(value) {
+ this.value = value;
+ this.next = null;
+ }
+ }
+
+ let head = null;
+
+ function draw(foundIndex) {
+ const chain = document.getElementById("chain");
+ chain.innerHTML = "";
+ let current = head;
+ let index = 0;
+ while (current !== null) {
+ const box = document.createElement("div");
+ box.className = "node";
+ if (index === foundIndex) box.className = "node found";
+ box.textContent = current.value;
+ if (index === 0) {
+ const tag = document.createElement("span");
+ tag.className = "tag";
+ tag.textContent = "HEAD";
+ box.appendChild(tag);
+ }
+ chain.appendChild(box);
+ const arrow = document.createElement("span");
+ arrow.className = "arrow";
+ arrow.textContent = "→";
+ chain.appendChild(arrow);
+ current = current.next;
+ index++;
+ }
+ const end = document.createElement("span");
+ end.className = "end";
+ end.textContent = "NULL";
+ chain.appendChild(end);
+ }
+
+ function say(text) {
+ document.getElementById("message").textContent = text;
+ }
+
+ function addFront() {
+ const box = document.getElementById("valueBox");
+ if (box.value === "") { say("Type a value first."); return; }
+ const newNode = new Node(box.value);
+ newNode.next = head;
+ head = newNode;
+ say("Added " + box.value + " to the front.");
+ box.value = "";
+ draw(-1);
+ }
+
+ function addEnd() {
+ const box = document.getElementById("valueBox");
+ if (box.value === "") { say("Type a value first."); return; }
+ const newNode = new Node(box.value);
+ if (head === null) {
+ head = newNode;
+ } else {
+ let current = head;
+ while (current.next !== null) {
+ current = current.next;
+ }
+ current.next = newNode;
+ }
+ say("Added " + box.value + " to the end.");
+ box.value = "";
+ draw(-1);
+ }
+
+ function removeFirst() {
+ if (head === null) { say("The list is empty."); return; }
+ const removed = head.value;
+ head = head.next;
+ say("Removed " + removed + " from the front.");
+ draw(-1);
+ }
+
+ function searchItem() {
+ const box = document.getElementById("valueBox");
+ let current = head;
+ let index = 0;
+ while (current !== null) {
+ if (current.value === box.value) {
+ say("Found " + box.value + " (highlighted in orange).");
+ draw(index);
+ return;
+ }
+ current = current.next;
+ index++;
+ }
+ say(box.value + " is missing from the list.");
+ draw(-1);
+ }
+
+ draw(-1);
+ </script>
+</body>
+</html>
